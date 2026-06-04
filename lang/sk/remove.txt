@@ -1,0 +1,6 @@
+Túto knihu môžete znovu vytvoriť úpravou jej stránok, zmenou zoznamu stránok, ich poradia atď.  
+Keď však s knihou skončíte, mali by ste odstrániť jej id zo zoznamu stránok tvorby kníh.  
+Urobíte to kliknutím na tlačidlo vyššie: **Odstrániť stránku zo zoznamu tvorby kníh**. Tým sa id stránky uvoľní na iné použitie. 
+Kým to neurobíte, stránka bude naďalej zobrazovať tlačidlá **Spustiť** a **Odstrániť stránku...**, 
+aj keď ste zo stránky odstránili epub syntax.
+

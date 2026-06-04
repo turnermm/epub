@@ -1,0 +1,6 @@
+===== Pokyny =====
+Týmto nástrojom môžete odstrániť položky z epub cache a podľa potreby aj odstrániť súvisiace e-knihy z adresára médií.
+Vyberte jeden alebo viac titulov. Ak kliknete na tlačidlo **Iba cache**, tieto tituly sa odstránia z cache. Ak kliknete na tlačidlo **Cache aj e-knihy**, tituly
+sa odstránia z cache a ich súvisiace e-knihy sa odstránia z adresára médií. To druhé funguje iba vtedy, ak ste epub
+súbory na serveri nechali nedotknuté.
+
