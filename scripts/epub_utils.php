@@ -31,6 +31,7 @@
                }
             }
            
+	    $cover_png = "";
            if(!$user_title) {			
                $cover_png='<item id="cover-image" href="Images/cover.png" media-type="image/png"/>'. "\n";
             }
@@ -264,15 +265,92 @@ HEADER;
 			return $handle;
 		}
 		
-        function epub_save_image($img,$fullpath){         
-          $command = "wget --quiet $img -O $fullpath";
-          $s = exec ($command, $output,$retv);
-           
-           if(!$retv && file_exists($fullpath)) {
-               return true;
-           }           
-           else echo "Cannot fetch $img\n";
-           
+        function epub_normalize_relpath($path) {
+            $path = str_replace('\\', '/', (string)$path);
+            $path = preg_replace('#/+#', '/', $path);
+            $segments = array();
+
+            foreach (explode('/', $path) as $segment) {
+                if ($segment === '' || $segment === '.') {
+                    continue;
+                }
+                if ($segment === '..') {
+                    if (!empty($segments)) {
+                        array_pop($segments);
+                    }
+                    continue;
+                }
+                $segments[] = $segment;
+            }
+
+            return implode('/', $segments);
+        }
+
+        function epub_remove_tree($path) {
+            $path = rtrim((string)$path, DIRECTORY_SEPARATOR . '/');
+            if ($path === '' || !is_dir($path)) {
+                return true;
+            }
+
+            $iterator = new RecursiveIteratorIterator(
+                new RecursiveDirectoryIterator($path, FilesystemIterator::SKIP_DOTS),
+                RecursiveIteratorIterator::CHILD_FIRST
+            );
+
+            foreach ($iterator as $item) {
+                if ($item->isDir()) {
+                    @rmdir($item->getPathname());
+                } else {
+                    @unlink($item->getPathname());
+                }
+            }
+
+            return @rmdir($path);
+        }
+
+        function epub_save_image($img,$fullpath){
+          $img = trim((string)$img);
+          $fullpath = trim((string)$fullpath);
+
+          if($img === '' || $fullpath === '') {
+              echo "Cannot fetch $img\n";
+              return false;
+          }
+
+          $parts = parse_url($img);
+          if(!isset($parts['scheme']) || !isset($parts['host']) || !in_array(strtolower($parts['scheme']), array('http','https'), true)) {
+              echo "Cannot fetch $img\n";
+              return false;
+          }
+
+          $dir = dirname($fullpath);
+          if(!is_dir($dir) && !@mkdir($dir, 0777, true) && !is_dir($dir)) {
+              echo "Cannot create directory for $fullpath\n";
+              return false;
+          }
+
+          $context = stream_context_create(array(
+              'http' => array(
+                  'timeout' => 15,
+                  'ignore_errors' => true,
+              ),
+              'https' => array(
+                  'timeout' => 15,
+                  'ignore_errors' => true,
+              ),
+          ));
+
+          $data = @file_get_contents($img, false, $context);
+          if($data === false || $data === '') {
+              echo "Cannot fetch $img\n";
+              return false;
+          }
+
+          if(@file_put_contents($fullpath, $data) !== false) {
+              return true;
+          }
+
+          echo "Cannot fetch $img\n";
           return false;
         }		
         
@@ -309,8 +387,12 @@ HEADER;
 				if($zip) 	$oebps = epub_get_oebps(); 			 
 			}	
 			 if($zip) {
+			      $url = epub_normalize_relpath($url);
 			      $file = $oebps . $url;
-			      $zip->addFile($file, "OEBPS/$url");
+			      $dest = 'OEBPS/' . $url;
+			      if (file_exists($file)) {
+			          $zip->addFile($file, $dest);
+			      }
 			 }
 			 
 		 }
@@ -450,24 +532,15 @@ NAVPOINT;
 				  $user= rawurldecode($_POST['client']) . '/';
 			  }
 		    $meta = epub_get_metadirectory() ;
-		    echo "$meta\n";	 
-			 if(!epub_zip_handle() && epub_isWindows()) {
-                epub_pack_ZipLib($meta);
-			 }
-			 elseif(!epub_zip_handle()) {
-			    chdir($meta);			 
-			    echo rawurlencode("*nix zip command used \n");
-			    $cmd =  'zip -Xr9Dq my-book.epub *';				
-			    exec($cmd,$ar, $ret);
-				if($ret > 0) {
-				   echo "zip error: exit status=$ret\n";
-				   echo "<b>Error codes:</b>\n  4: memory allocation error\n  11-18: unable write to or create file\n  127: zip command not found\n";
-                   echo "Trying ZipLib\n";
-                   epub_pack_ZipLib($meta);
-				}
-			} 
-			else echo "ziparchive used\n";
-            $plugin =& plugin_load('syntax','epub');            
+		    echo "$meta\n";
+
+		    if(class_exists('ZipArchive')) {
+		        epub_pack_with_ziparchive($meta);
+		    } else {
+		        epub_pack_ZipLib($meta);
+		    }
+
+            $plugin = plugin_load('syntax','epub');
 			$oldname = $meta . 'my-book.epub';	        
             $rmdir= $plugin->getConf('rmdir');
 			$epub_file = strtolower(date("Y_F_j_h-i-s") ) . '.epub';			
@@ -483,31 +556,56 @@ NAVPOINT;
                 $helper->delete_dw_cachefiles($id);
 			}
            
-             if($rmdir == 'y') {                             
-                if(epub_isWindows()) {
-                  $meta = str_replace('/','\\',$meta);
-                   $cmd = "RMDIR /s /q $meta";                                     
+if($rmdir == 'y') {
+                if(!epub_remove_tree($meta)) {
+                   echo "unable to remove dir:<br />&nbsp;&nbsp;$meta<br />&nbsp;&nbsp;error code: 1\n";
                 }
-                else { 
-                    $cmd ="rm -f -r $meta";
-                }                
-                 
-                system($cmd,$retval);                
-                if($retval)  {
-                   echo "unable to remove dir:<br />&nbsp;&nbsp;$meta<br />&nbsp;&nbsp;error code: $retval\n";
-                 }
-                 else {
-                     echo "$cmd\n";
-                 }
              }                   
             
 		}	 
 		
+function epub_pack_with_ziparchive($meta) {
+			    $epub_file = rtrim($meta, '/\\') . '/my-book.epub';
+			    @unlink($epub_file);
+			    $zip = new ZipArchive();
+			    $res = $zip->open($epub_file, ZipArchive::CREATE | ZipArchive::OVERWRITE);
+			    if ($res !== true) {
+			        echo "ziparchive failed to create: $epub_file (code=$res)\n";
+			        epub_pack_ZipLib($meta);
+			        return;
+			    }
+
+			    $base = realpath($meta);
+			    if ($base === false) {
+			        $base = rtrim($meta, '/\\');
+			    }
+
+			    $iterator = new RecursiveIteratorIterator(
+			        new RecursiveDirectoryIterator($base, FilesystemIterator::SKIP_DOTS),
+			        RecursiveIteratorIterator::LEAVES_ONLY
+			    );
+
+			    foreach ($iterator as $file) {
+			        $path = $file->getPathname();
+			        $relative = str_replace('\\', '/', substr($path, strlen($base) + 1));
+			        if ($relative === 'my-book.epub' || $relative === '' || $relative === '.' ) {
+			            continue;
+			        }
+			        if (!$file->isFile()) {
+			            continue;
+			        }
+			        $zip->addFile($path, $relative);
+			    }
+
+			    $zip->close();
+		}
+
         function epub_pack_ZipLib($meta) {
+			    $meta = rtrim($meta, '/\\');
 			    chdir($meta);
-				echo	 rawurlencode("Using Dokuwiki's ZipLib Class\n");
-				$epub_file = $meta . 'my-book.epub';
-				unlink($epub_file);
+			    echo rawurlencode("Using Dokuwiki's ZipLib Class\n");
+			    $epub_file = $meta . '/my-book.epub';
+			    @unlink($epub_file);
                 $z = new ZipLib;
                 $z->add_File('application/epub+zip', 'mimetype', 0);
                 $z->Compress('OEBPS','./');
@@ -583,8 +681,8 @@ NAVPOINT;
 
  	    function epub_check_for_mathjax(&$result) {
              
-             if(epub_is_installed_plugin('mathjax_protecttex') ) {        
-             $plugin =& plugin_load('syntax','mathjax_protecttex');
+             if(epub_is_installed_plugin('mathjax_protecttex') ) {
+             $plugin = plugin_load('syntax','mathjax_protecttex');
              $url = $plugin->getConf('url');
               if(preg_match("#^//#",$url)) {
                   $url = "http:" . $url;
@@ -616,7 +714,10 @@ MATHJAX;
         function epub_checkfor_ns($name, &$pages, &$titles) {
             $name = rtrim($name);
 
-            $n = strrpos($name,'*',-1);
+            $n = false;
+            if (strlen($n) > 0){
+                $n = strrpos($name,'*',-1);
+            }
             if(!$n) return;
              array_shift($pages);  // remove namespace id:  namespace:*
        

@@ -1,12 +1,14 @@
 <?php
+
+use dokuwiki\Cache\Cache;
+use dokuwiki\Extension\ActionPlugin;
+use dokuwiki\Extension\Event;
+use dokuwiki\Extension\EventHandler;
+use dokuwiki\StyleUtils;
+
 	/**
 		
 	*/
-	// must be run within Dokuwiki
-	if(!defined('DOKU_INC')) die();
-	
-	if(!defined('DOKU_PLUGIN')) define('DOKU_PLUGIN',DOKU_INC.'lib/plugins/');
-	require_once(DOKU_PLUGIN.'action.php');
 	
 	class action_plugin_epub extends DokuWiki_Action_Plugin {
 		private $helper;
@@ -101,7 +103,7 @@
              if(!$this->helper) {             
                 $this->helper = $this->loadHelper('epub', true);
             }          
-            if (!$this->helper->is_inCache($INFO['id']))  return;  //cache set in syntax.php 
+          if (isset($INFO['id']) && !$this->helper->is_inCache($INFO['id']))  return;  //cache set in syntax.php 
           $event->preventDefault();         
      }
      

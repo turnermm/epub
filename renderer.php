@@ -128,18 +128,18 @@
                      $mpfile = str_replace('Audio/',"",$src);                            
                          $display_name = $title;
                          $title = $mpfile;                     
-                     $out .=  $this->_formatLink( array('class'=>'media mediafile mf_mp3','title'=>$title,'name'=>$title, 'display'=>$display_name) )  ."\n</div><p>";             
+                     $out .=  $this->_formatLink( array('class'=>'media mediafile mf_mp3','title'=>$title,'name'=>$title, 'display'=>$display_name, 'url'=>'') )  ."\n</div><p>";             
 			    }
 			}
          else if(strpos($mtype[1],'video') !== false)       {	
                      if($this->video_link)  $out .= '</p><div style="text-align:center">' ;//$out .= '<div style="text-align:center">' ;         
                 $out .= $this->set_video($src,$mtype,$title) ;   
                     if($this->video_link) {
-                          list($title,$rest) = explode('(', $title);
+                          list($title,$rest) = array_pad(explode('(', $title), 2, '');
                          $mpfile = str_replace('Video/',"",$src);                            
                          $display_name = $title;
                          $title = $mpfile;                     
-                         $out .=  $this->_formatLink( array('class'=>'media mediafile mf_mp4','title'=>$title,'name'=>$title, 'display'=>$display_name) )  ."\n</div><p>";             
+                         $out .=  $this->_formatLink( array('class'=>'media mediafile mf_mp4','title'=>$title,'name'=>$title, 'display'=>$display_name, 'url'=>'') )  ."\n</div><p>";             
                     }
          }
 			else {		 		 
@@ -180,7 +180,7 @@
 			
 			$mime_type = mimetype($link['title']);
 			if(!$mime_type[1] ) {
-				list($url,$rest) = explode('?', $link['url']); 		                      
+				list($url,$rest) = array_pad(explode('?', $link['url']), 2,'');
 				$mime_type = mimetype($url);                
                 if(!$mime_type[1]) {
                     $mime_type = mimetype($rest);
@@ -333,7 +333,7 @@
         function local_name($link,&$orig="", &$frag ="") {
             $base_name= basename($link['url']);
             $title = $link['title']? ltrim($link['title'],':'): "";
-            list($starturl,$frag) = explode('#',$link['url']);
+            list($starturl,$frag) = array_pad(explode('#',$link['url']), 2, '');
             if ($title) {
                 $name = $title;
             }  
@@ -436,10 +436,9 @@
 		    if($name !='mathpublish' && $name !='ditaa' && $name !='graphviz') return parent::plugin($name,$data);
            
 		    $mode ='xhtml';
-		    $renderer =p_get_renderer($mode );		
-            $plugin =& plugin_load('syntax',$name);
-            if($plugin != null) {			
-                $plugin->render($mode,$renderer,$data);
+		    $renderer =p_get_renderer($mode );
+            $plugin = plugin_load('syntax',$name);
+            if($plugin != null) {
 	            
 		        if($name == 'ditaa') {
 			        epub_check_for_ditaa($renderer->doc,$this);					    

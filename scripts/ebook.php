@@ -18,14 +18,14 @@
             $namespace= getNS($id);
             epub_save_namespace($namespace);
             $mode ='epub';
-            $Renderer =& plugin_load('renderer',$mode);	    
+            $Renderer = plugin_load('renderer',$mode);
+            if(is_null($Renderer)){
+                msg("No renderer for $mode found",-1);
+                exit;
+            }
             $Renderer->set_oebps() ;
             $Renderer->set_current_page(epub_clean_name(str_replace(':', '_', $id)) . '.html') ;
             $this->_renderer = $Renderer;
-            if(is_null($Renderer)){
-                msg("No renderer for $mode found",-1);  
-                exit;
-            }
 		
 
 			global $ID;
@@ -53,7 +53,7 @@
 			// Loop through the instructions
 			foreach ( $instructions as $instruction ) {
 				// Execute the callback against the Renderer
-				call_user_func_array(array(&$Renderer, $instruction[0]),$instruction[1]);
+				call_user_func_array(array($Renderer, $instruction[0]),$instruction[1]);
 			}
 			$result = "";
             $result .='<?xml version="1.0" encoding="utf-8"?>
@@ -67,10 +67,13 @@
 			$result .= "\n<title>";
 			$result .= "</title>\n</head><body>\n";
 			$result .= "<div class='dokuwiki'>\n";
-			$info = $Renderer->info;       
-			$data = array($mode,& $Renderer->doc);
-			trigger_event('RENDERER_CONTENT_POSTPROCESS',$data);
-			
+			$info = $Renderer->info;
+			$doc = $Renderer->doc;
+                        #trigger_event('RENDERER_CONTENT_POSTPROCESS', array($mode, $doc));
+                        $data = array($mode, $doc);
+                        $event = new \dokuwiki\Extension\Event('RENDERER_CONTENT_POSTPROCESS', $data);
+                        $event->trigger();
+
 			$xhtml = $Renderer->doc;
 			$result .= $xhtml;			
             //handle image maps
@@ -159,13 +162,19 @@
 	}	
 	       
            global $INPUT;
-            // $epub_ids = 'ditaa:win_filebrowser;;introduction;;v06;;features;;index:site_inx';  
+            $epub_ids = '';
+            $e_titles = '';
+            // $epub_ids = 'ditaa:win_filebrowser;;introduction;;v06;;features;;index:site_inx';
             if(isset ($_POST['epub_ids'])) $epub_ids = rawurldecode($INPUT->post->str('epub_ids'));
             if(isset ($_POST['epub_titles'])) $e_titles = rawurldecode($INPUT->post->str('epub_titles'));
-			$epub_pages =  explode(';;',$epub_ids) ;
-            $epub_titles = explode(';;',$e_titles) ;
+			$epub_pages = $epub_ids !== '' ? explode(';;',$epub_ids) : array();
+            $epub_titles = $e_titles !== '' ? explode(';;',$e_titles) : array();
+            if(empty($epub_pages) || !isset($epub_pages[0]) || $epub_pages[0] === '') {
+                echo "No EPUB pages supplied\n";
+                exit;
+            }
             $epub_user_title = strpos($epub_pages[0], 'title') !== false ? true: false;
-	   	    epub_setup_book_skel($epub_user_title) ;			
+	   	    epub_setup_book_skel($epub_user_title) ;		
             epub_opf_header($epub_user_title);
             if($epub_user_title) {
                 $creator = new epub_creator();
