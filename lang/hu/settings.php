@@ -5,10 +5,15 @@
  * 
  * @author Marina Vladi <deldadam@gmail.com>
  * @author Mátyás Jani <jzombi@gmail.com>
+ * @author Szíjártó Levente Pál <szijartoleventepal@gmail.com>
  */
-$lang['group']                 = 'Annak felhasználói csoportnak a neve, akik jogosultak e-könyvek készítésére.  A beállítás opcionális, és csak akkor van hatása, ha a felhasználónak nincs feltöltési jogosultsága az epub névtérben.';
+$lang['group']                 = 'Az e-könyvek létrehozására jogosult felhasználócsoportok (nem kötelező). Ez a beállítás csak akkor van figyelembe véve, ha egy adott felhasználónak egyébként nem lenne jogosultsága feltölteni az epub névtérbe.';
 $lang['rmdir']                 = 'Átmeneti könyvtár törlése az e-könyv létrehozása után';
 $lang['permalink']             = 'Állandó letöltési hivatkozás megtartása a könyvet készítő oldalon';
-$lang['less']                  = 'A LESS CSS-fordító használata (ha van), kivéve, ha ez az opció nem kiválasztott';
+$lang['less']                  = 'A LESS CSS-fordító használata (ha van)';
 $lang['compress']              = 'CSS-stíluslapok tömörítése. Csak akkor van hatása, ha a LESS használata engedett.';
-$lang['sort']                  = 'Alapértelmezésként a névtérben feldolgozott fájlok abc sorrendbe lesznek rendezve; ha ezt kikapcsoljuk, akkor a könyvtárban található (rendezetlen) sorrendben lesznek földolgozva.';
+$lang['sort']                  = 'Fájlok átrendezése betűrendbe az e-könyv előállítása előtt.';
+$lang['audio_fn'] = 'Hangfájlok fájlnevének használata címként és egy lábjegyzet felvétele az eredeti elérési úttal';
+$lang['audio_nmsp'] = 'A hangfájlok keresési könyvtárai, vesszővel elválasztva. Legfeljebb két könyvtárszint mélyek lehetnek. Lábjegyzetekhez használt';
+$lang['video_nmsp'] = 'A videofájlok keresési könyvtárai, vesszővel elválasztva. Legfeljebb két könyvtárszint mélyek lehetnek. Lábjegyzetekhez használt';
+$lang['video_fn'] = 'Videofájlok fájlnevének használata címként és egy lábjegyzet felvétele az eredeti elérési úttal';

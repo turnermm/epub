@@ -6,11 +6,11 @@
  * @author Marina Vladi <deldadam@gmail.com>
  */
 $lang['button_start']          = 'Indítás';
-$lang['label_start']           = 'Kattintsunk a "Start" gombra az e-könyv készítéséhez';
+$lang['label_start']           = 'Kattintson az „Indítás” gombra az e-könyv készítéséhez';
 $lang['button_remove']         = 'Oldal eltávolítása a készítési listából';
 $lang['download']              = 'A legfrissebb e-könyv erről az oldalról:';
-$lang['download_click']        = 'A letöltéshez kattintsunk a hivatkozásra!';
-$lang['download_alt']          = 'Ha van e-könyvolvasó bővítmény telepítve, akkor kattintsunk a jobb egérgombbal a hivatkozáson, és válasszuk a "Mentés másként..." opciót.';
+$lang['download_click']        = 'A letöltéshez kattintson a hivatkozásra';
+$lang['download_alt']          = 'Ha van a böngészőben e-könyvolvasó bővítmény telepítve, akkor kattintson a jobb egérgombbal a hivatkozásra, és válassza ki a „Mentés másként…” elemet.';
 $lang['menu']                  = 'Epub törlése';
 $lang['btn_submit']            = 'Csak a gyorsítótárból';
-$lang['btn_del']               = 'Gyorsítótárból és e-könyve(ke)t';
+$lang['btn_del']               = 'Gyorsítótárból és az e-könyveket is';

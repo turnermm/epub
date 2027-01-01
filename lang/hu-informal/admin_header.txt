@@ -1,0 +1,3 @@
+===== Útmutató =====
+Ezen eszköz használatával üríthető ki az e-könyvek gyorsítótára és – szükség esetén – maguk az e-könyvek is a media könyvtárból.
+Válassz ki legalább egy e-könyvet. A **Csak a gyorsítótárból** gombra kattintva a kiválasztott e-könyvek törlődnek a gyorsítótárból. Ha a **Gyorsítótárból és az e-könyveket is** gombra kattintasz, akkor a kiválasztott címek a gyorsítótárból, és a hozzájuk kapcsolódó e-könyvek a media könyvtárból is törlésre kerülnek. Az utóbbi csak akkor működik, ha az epub-fájlok érintetlenül maradtak a kiszolgálón.
